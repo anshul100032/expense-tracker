@@ -1,0 +1,97 @@
+/* LoadingSpinner Component Styles */
+
+.loading-spinner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { 
+    transform: rotate(0deg); 
+  }
+  100% { 
+    transform: rotate(360deg); 
+  }
+}
+
+/* Alternative spinner sizes */
+.loading-spinner.small {
+  height: 100px;
+}
+
+.loading-spinner.small .spinner {
+  width: 30px;
+  height: 30px;
+  border-width: 3px;
+}
+
+.loading-spinner.large {
+  height: 300px;
+}
+
+.loading-spinner.large .spinner {
+  width: 60px;
+  height: 60px;
+  border-width: 6px;
+}
+
+/* Different color variants */
+.spinner.primary {
+  border-top-color: #007bff;
+}
+
+.spinner.success {
+  border-top-color: #28a745;
+}
+
+.spinner.warning {
+  border-top-color: #ffc107;
+}
+
+.spinner.danger {
+  border-top-color: #dc3545;
+}
+
+.spinner.info {
+  border-top-color: #17a2b8;
+}
+
+/* Centered loading with text */
+.loading-spinner-with-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  gap: 1rem;
+}
+
+.loading-text {
+  color: #666;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* Inline spinner for smaller spaces */
+.loading-spinner.inline {
+  display: inline-flex;
+  height: auto;
+  vertical-align: middle;
+}
+
+.loading-spinner.inline .spinner {
+  width: 20px;
+  height: 20px;
+  border-width: 2px;
+}
