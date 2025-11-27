@@ -132,7 +132,7 @@ class Expense {
       const [rows] = await pool.execute(
         `SELECT 
           e.id, e.amount, e.description, 
-          DATE_FORMAT(e.expense_date, '%Y-%m-%d') as expense_date, e.created_at, e.updated_at,
+          DATE_FORMAT(e.expense_date, '%Y-%m-%d') as expense_date, e.created_at,
           e.category_id, e.payment_method_id,
           c.name as category_name,
           pm.name as payment_method_name
