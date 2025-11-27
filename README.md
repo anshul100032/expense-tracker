@@ -1,6 +1,6 @@
 # Expense Tracker Application
 
-A full-stack expense tracking application built with React TypeScript frontend and Node.js Express backend with MySQL database.
+A full-stack expense tracking application built with React TypeScript frontend (powered by Vite) and Node.js Express backend with MySQL database.
 
 ## 🌟 Features
 
@@ -30,8 +30,9 @@ A full-stack expense tracking application built with React TypeScript frontend a
 
 ### Frontend
 - React 18
-- TypeScript
-- React Router (navigation)
+- TypeScript 5.3+
+- Vite 5.0+ (Build tool and dev server)
+- React Router 6 (navigation)
 - Axios (HTTP client)
 - CSS Modules (styling)
 
@@ -45,7 +46,9 @@ expense-tracker/
 │   │   ├── middleware/
 │   │   ├── models/
 │   │   ├── routes/
-│   │   └── utils/
+│   │   └── config/
+│   ├── database/
+│   │   └── schema.sql
 │   ├── package.json
 │   └── server.js
 ├── frontend/
@@ -53,10 +56,18 @@ expense-tracker/
 │   │   ├── components/
 │   │   ├── pages/
 │   │   ├── hooks/
+│   │   ├── context/
 │   │   ├── types/
-│   │   └── utils/
+│   │   ├── utils/
+│   │   └── styles/
+│   ├── public/
+│   ├── build/           # Vite build output
 │   ├── package.json
-│   └── public/
+│   ├── vite.config.ts   # Vite configuration
+│   ├── tsconfig.json
+│   ├── tsconfig.node.json
+│   └── index.html       # Vite entry point (root level)
+├── setup.sh
 └── README.md
 ```
 
@@ -123,12 +134,15 @@ npm run dev
 cd frontend
 npm install
 
-# Start frontend development server
+# Start Vite development server
+npm run dev
+# or
 npm start
 ```
 
 ### 🌐 Access the Application
-- **Frontend**: http://localhost:3000
+- **Frontend (Development)**: http://localhost:3000
+- **Frontend (Production Preview)**: `npm run preview` → http://localhost:3000
 - **Backend API**: http://localhost:5000
 - **Health Check**: http://localhost:5000/api/health
 
@@ -327,21 +341,64 @@ INDEX idx_category ON expenses(category_id)
 npm install --save-dev jest supertest
 npm run test
 
-# Frontend testing with React Testing Library  
-npm install --save-dev @testing-library/react @testing-library/jest-dom
-npm test
+# Frontend testing with Vitest (Vite's test runner)
+npm install --save-dev vitest @testing-library/react @testing-library/jest-dom jsdom
+npm run test
 
 # E2E testing with Cypress
 npm install --save-dev cypress
 npx cypress run
+
+# Component testing with Vite
+npm install --save-dev @vitejs/plugin-react
+# Add to vite.config.ts for testing setup
 ```
 
 ### 📊 Performance Considerations
 - **Database Indexing**: Optimized queries for expense retrieval
 - **Pagination**: Limits data transfer and improves load times
 - **Connection Pooling**: Efficient database connection management
-- **Static Assets**: CSS bundling and minification in production
+- **Vite Build Optimization**: Fast bundling with Rollup, tree shaking, and code splitting
 - **API Response Caching**: Potential for Redis integration
+
+## ⚡ Vite Development Features
+
+### Build System Migration
+This project has been migrated from Create React App to **Vite** for better development experience:
+
+#### **Development Server Commands**
+```bash
+# Development server (with HMR)
+npm run dev          # Fast startup, instant HMR
+npm start           # Alias for npm run dev
+
+# Production build & preview
+npm run build       # TypeScript compile + Vite build
+npm run preview     # Preview production build locally
+npm run lint        # ESLint with TypeScript support
+```
+
+#### **Vite Advantages Over CRA**
+- **⚡ Lightning Fast**: 10x faster cold start and HMR
+- **🔧 Better TypeScript Support**: Native TypeScript compilation
+- **📦 Smaller Bundle Size**: Better tree shaking and optimization
+- **🎯 Modern Defaults**: ES modules, top-level await support
+- **🔨 Flexible Configuration**: Easy customization via `vite.config.ts`
+
+#### **Development Environment Support**
+The Vite configuration supports various development environments:
+```typescript
+// vite.config.ts includes allowedHosts for:
+- CodeSandbox (.csb.app)
+- Gitpod (.gitpod.io) 
+- Repl.it (.repl.co)
+- Local development (localhost, 127.0.0.1)
+```
+
+#### **Hot Module Replacement (HMR)**
+- **React Fast Refresh**: Preserves component state during edits
+- **CSS Hot Reload**: Instant style updates without page refresh
+- **Error Overlay**: In-browser error messages during development
 
 This application serves as a solid foundation for enterprise expense management systems and demonstrates full-stack development best practices.
 
@@ -360,8 +417,8 @@ This application serves as a solid foundation for enterprise expense management 
 # Terminal 1: Backend
 cd backend && npm run dev
 
-# Terminal 2: Frontend  
-cd frontend && npm start
+# Terminal 2: Frontend (Vite dev server)
+cd frontend && npm run dev
 
 # Terminal 3: Database operations (if needed)
 mysql -u root -p expense_tracker
@@ -390,12 +447,54 @@ DB_PASSWORD=your_password
 DB_NAME=expense_tracker
 SESSION_SECRET=your_secret_key
 NODE_ENV=development
+
+# Frontend (Vite environment variables)
+# Create .env.local for local overrides
+VITE_API_URL=http://localhost:5000  # Optional: Custom API URL
+```
+
+### 5. Troubleshooting Common Issues
+
+#### **Vite Development Server Issues**
+```bash
+# Issue: "This host is not allowed" error
+# Solution: Host is configured in vite.config.ts allowedHosts
+
+# Issue: Port 3000 already in use
+# Solution: Vite will automatically try the next available port
+
+# Issue: API calls failing (CORS)
+# Solution: Backend proxy is configured in vite.config.ts
+
+# Issue: TypeScript errors during build
+# Solution: Run TypeScript check separately
+npm run build  # Includes tsc check
+npx tsc --noEmit  # Check types only
+```
+
+#### **Build and Deployment Issues**
+```bash
+# Issue: Build fails with memory errors
+# Solution: Increase Node.js memory limit
+NODE_OPTIONS="--max-old-space-size=4096" npm run build
+
+# Issue: Preview server not working
+# Solution: Build first, then preview
+npm run build && npm run preview
+
+# Issue: Assets not loading in production
+# Solution: Check base URL in vite.config.ts
+export default defineConfig({
+  base: '/your-app-path/',  # Set correct base path
+  // ...
+})
 ```
 
 ## 📚 Learning Resources
 
 - **Node.js**: [Official Documentation](https://nodejs.org/docs/)
 - **React**: [React Documentation](https://react.dev/)
+- **Vite**: [Vite Guide](https://vitejs.dev/guide/)
 - **TypeScript**: [TypeScript Handbook](https://www.typescriptlang.org/docs/)
 - **Express**: [Express Guide](https://expressjs.com/en/guide/routing.html)
 - **MySQL**: [MySQL Documentation](https://dev.mysql.com/doc/)
