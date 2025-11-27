@@ -70,9 +70,7 @@ export const apiService = {
   }) => api.put(`/expenses/${id}`, expenseData),
   
   deleteExpense: (id: number) => api.delete(`/expenses/${id}`),
-  
-  getMonthlySummary: (year: number, month: number) => 
-    api.get(`/expenses/summary/${year}/${month}`),
+
 };
 
 export default api;

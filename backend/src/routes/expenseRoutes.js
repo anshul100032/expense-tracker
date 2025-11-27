@@ -32,7 +32,6 @@ router.use(requireAuth);
 // Routes
 router.get('/', expenseController.getExpenses);
 router.post('/', expenseValidation, expenseController.createExpense);
-router.get('/summary/:year/:month', expenseController.getMonthlySummary);
 router.get('/:id', expenseController.getExpense);
 router.put('/:id', expenseValidation, expenseController.updateExpense);
 router.delete('/:id', expenseController.deleteExpense);

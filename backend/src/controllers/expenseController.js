@@ -203,45 +203,6 @@ const expenseController = {
       });
     }
   },
-
-  async getMonthlySummary(req, res) {
-    try {
-      const { year, month } = req.params;
-      const userId = req.session.userId;
-
-      // Validate year and month
-      const yearNum = parseInt(year);
-      const monthNum = parseInt(month);
-
-      if (!yearNum || yearNum < 1900 || yearNum > 2100) {
-        return res.status(400).json({
-          success: false,
-          message: 'Invalid year'
-        });
-      }
-
-      if (!monthNum || monthNum < 1 || monthNum > 12) {
-        return res.status(400).json({
-          success: false,
-          message: 'Invalid month'
-        });
-      }
-
-      const summary = await Expense.getMonthlySummary(userId, yearNum, monthNum);
-
-      res.json({
-        success: true,
-        ...summary
-      });
-
-    } catch (error) {
-      console.error('Get monthly summary error:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Internal server error'
-      });
-    }
-  }
 };
 
 module.exports = expenseController;
