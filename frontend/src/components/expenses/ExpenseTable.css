@@ -27,14 +27,7 @@
   border-bottom: 1px solid #ddd;
 }
 
-.expense-table th.sortable {
-  cursor: pointer;
-  user-select: none;
-}
 
-.expense-table th.sortable:hover {
-  background-color: #e9ecef;
-}
 
 .expense-table td {
   padding: 0.75rem;

@@ -49,17 +49,7 @@ export const apiService = {
     expenseDate: string;
   }) => api.post('/expenses', expenseData),
   
-  getExpenses: (params?: {
-    page?: number;
-    limit?: number;
-    search?: string;
-    categoryId?: number;
-    paymentMethodId?: number;
-    startDate?: string;
-    endDate?: string;
-    sortBy?: string;
-    sortOrder?: string;
-  }) => api.get('/expenses', { params }),
+  getExpenses: () => api.get('/expenses'),
   
   updateExpense: (id: number, expenseData: {
     amount: number;

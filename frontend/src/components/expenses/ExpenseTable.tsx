@@ -1,7 +1,6 @@
 import React from 'react';
 import { Expense } from '../../types';
-import { formatAmount, formatDate, getSortIcon, getAmountColorClass } from '../../utils/expenseUtils';
-import { FilterState } from '../../hooks/useExpenseList';
+import { formatAmount, formatDate, getAmountColorClass } from '../../utils/expenseUtils';
 import './ExpenseTable.css';
 
 interface ExpenseTableRowProps {
@@ -65,8 +64,6 @@ const ExpenseTableRow: React.FC<ExpenseTableRowProps> = ({ expense, onEdit, onDe
 interface ExpenseTableProps {
   expenses: Expense[];
   loading: boolean;
-  filters: FilterState;
-  onSort: (column: string) => void;
   onEdit: (expense: Expense) => void;
   onDelete: (id: number) => void;
 }
@@ -74,8 +71,6 @@ interface ExpenseTableProps {
 const ExpenseTable: React.FC<ExpenseTableProps> = ({
   expenses,
   loading,
-  filters,
-  onSort,
   onEdit,
   onDelete
 }) => {
@@ -108,35 +103,11 @@ const ExpenseTable: React.FC<ExpenseTableProps> = ({
       <table className="expense-table">
         <thead>
           <tr>
-            <th
-              className="sortable"
-              onClick={() => onSort('description')}
-              title="Sort by description"
-            >
-              Description {getSortIcon('description', filters.sortBy, filters.sortOrder)}
-            </th>
-            <th
-              className="sortable"
-              onClick={() => onSort('category_name')}
-              title="Sort by category"
-            >
-              Category {getSortIcon('category_name', filters.sortBy, filters.sortOrder)}
-            </th>
+            <th>Description</th>
+            <th>Category</th>
             <th>Payment Method</th>
-            <th
-              className="sortable"
-              onClick={() => onSort('expense_date')}
-              title="Sort by date"
-            >
-              Date {getSortIcon('expense_date', filters.sortBy, filters.sortOrder)}
-            </th>
-            <th
-              className="sortable"
-              onClick={() => onSort('amount')}
-              title="Sort by amount"
-            >
-              Amount {getSortIcon('amount', filters.sortBy, filters.sortOrder)}
-            </th>
+            <th>Date</th>
+            <th>Amount</th>
             <th>Actions</th>
           </tr>
         </thead>

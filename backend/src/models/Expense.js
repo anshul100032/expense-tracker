@@ -13,11 +13,9 @@ class Expense {
     }
   }
 
-  static async findByUserId(userId, { page = 1, limit = 10, search = '', categoryId = null, paymentMethodId = null, startDate = null, endDate = null, sortBy = 'expense_date', sortOrder = 'DESC' }) {
+  static async findByUserId(userId) {
     try {
-      const offset = (page - 1) * limit;
-      
-      let query = `
+      const query = `
         SELECT 
           e.id, e.amount, e.description, 
           DATE_FORMAT(e.expense_date, '%Y-%m-%d') as expense_date, e.created_at,
@@ -28,100 +26,14 @@ class Expense {
         JOIN categories c ON e.category_id = c.id
         JOIN payment_methods pm ON e.payment_method_id = pm.id
         WHERE e.user_id = ?
+        ORDER BY e.expense_date DESC
       `;
       
       const params = [userId];
       
-      // Add search filter
-      if (search) {
-        query += ' AND e.description LIKE ?';
-        params.push(`%${search}%`);
-      }
-      
-      // Add category filter
-      if (categoryId) {
-        query += ' AND e.category_id = ?';
-        params.push(categoryId);
-      }
-      
-      // Add payment method filter
-      if (paymentMethodId) {
-        query += ' AND e.payment_method_id = ?';
-        params.push(paymentMethodId);
-      }
-      
-      // Add date range filter
-      if (startDate) {
-        query += ' AND e.expense_date >= ?';
-        params.push(startDate);
-      }
-      
-      if (endDate) {
-        query += ' AND e.expense_date <= ?';
-        params.push(endDate);
-      }
-      
-      // Add sorting with proper column mapping
-      let orderByColumn;
-      switch (sortBy) {
-        case 'category_name':
-          orderByColumn = 'c.name';
-          break;
-        case 'payment_method_name':
-          orderByColumn = 'pm.name';
-          break;
-        default:
-          orderByColumn = `e.${sortBy}`;
-      }
-      query += ` ORDER BY ${orderByColumn} ${sortOrder}`;
-      
-      // Add pagination
-      query += ' LIMIT ? OFFSET ?';
-      params.push(limit, offset);
-      
       const [rows] = await pool.execute(query, params);
       
-      // Get total count for pagination
-      let countQuery = 'SELECT COUNT(*) as total FROM expenses e WHERE user_id = ?';
-      const countParams = [userId];
-      
-      if (search) {
-        countQuery += ' AND description LIKE ?';
-        countParams.push(`%${search}%`);
-      }
-      
-      if (categoryId) {
-        countQuery += ' AND category_id = ?';
-        countParams.push(categoryId);
-      }
-      
-      if (paymentMethodId) {
-        countQuery += ' AND payment_method_id = ?';
-        countParams.push(paymentMethodId);
-      }
-      
-      if (startDate) {
-        countQuery += ' AND expense_date >= ?';
-        countParams.push(startDate);
-      }
-      
-      if (endDate) {
-        countQuery += ' AND expense_date <= ?';
-        countParams.push(endDate);
-      }
-      
-      const [countResult] = await pool.execute(countQuery, countParams);
-      const total = countResult[0].total;
-      
-      return {
-        expenses: rows,
-        pagination: {
-          page,
-          limit,
-          total,
-          pages: Math.ceil(total / limit)
-        }
-      };
+      return rows;
     } catch (error) {
       throw error;
     }

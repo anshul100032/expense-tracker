@@ -39,16 +39,7 @@ export interface ExpenseFormData {
   expenseDate: string;
 }
 
-export interface ExpensesResponse {
-  success: boolean;
-  expenses: Expense[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    pages: number;
-  };
-}
+
 
 export interface MonthlySummary {
   year: number;

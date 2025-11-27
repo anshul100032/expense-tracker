@@ -3,15 +3,7 @@ import { apiService } from '../utils/api';
 import { Expense, Category, PaymentMethod } from '../types';
 import { calculateTotalAmount } from '../utils/expenseUtils';
 
-export interface FilterState {
-  search: string;
-  categoryId: string;
-  paymentMethodId: string;
-  startDate: string;
-  endDate: string;
-  sortBy: string;
-  sortOrder: 'ASC' | 'DESC';
-}
+
 
 export interface EditExpenseData {
   id: number;
@@ -33,23 +25,15 @@ export interface UseExpenseListReturn {
   error: string;
   editLoading: boolean;
   
-  // Pagination state
-  currentPage: number;
-  totalPages: number;
+  // Summary state
   totalExpenses: number;
   totalAmount: number;
-  
-  // Filter state
-  filters: FilterState;
   
   // Modal state
   editingExpense: EditExpenseData | null;
   deleteConfirm: number | null;
   
   // Actions
-  handleFilterChange: (key: string, value: string) => void;
-  handleSort: (column: string) => void;
-  handlePageChange: (page: number) => void;
   handleEdit: (expense: Expense) => void;
   handleSaveEdit: (editData: EditExpenseData) => Promise<void>;
   handleCancelEdit: () => void;
@@ -74,22 +58,9 @@ export const useExpenseList = (): UseExpenseListReturn => {
   const [editingExpense, setEditingExpense] = useState<EditExpenseData | null>(null);
   const [editLoading, setEditLoading] = useState(false);
   
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  // Summary state
   const [totalExpenses, setTotalExpenses] = useState(0);
-  const limit = 10;
-  
-  // Filter state
-  const [filters, setFilters] = useState<FilterState>({
-    search: '',
-    categoryId: '',
-    paymentMethodId: '',
-    startDate: '',
-    endDate: '',
-    sortBy: 'expense_date',
-    sortOrder: 'DESC'
-  });
+
 
   // Fetch initial data (categories and payment methods)
   useEffect(() => {
@@ -116,38 +87,23 @@ export const useExpenseList = (): UseExpenseListReturn => {
     fetchInitialData();
   }, []);
 
-  // Fetch expenses when filters or pagination changes
+  // Fetch expenses on component mount
   useEffect(() => {
     fetchExpenses();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPage, filters]);
+  }, []);
 
   const fetchExpenses = async () => {
     setLoading(true);
     setError('');
 
     try {
-      const params: any = {
-        page: currentPage,
-        limit,
-        sortBy: filters.sortBy,
-        sortOrder: filters.sortOrder
-      };
-
-      if (filters.search) params.search = filters.search;
-      if (filters.categoryId) params.categoryId = filters.categoryId;
-      if (filters.paymentMethodId) params.paymentMethodId = filters.paymentMethodId;
-      if (filters.startDate) params.startDate = filters.startDate;
-      if (filters.endDate) params.endDate = filters.endDate;
-
-      const response = await apiService.getExpenses(params);
+      const response = await apiService.getExpenses();
       
       if (response.data.success) {
         setExpenses(response.data.expenses);
-        setTotalPages(response.data.pagination.pages);
-        setTotalExpenses(response.data.pagination.total);
+        setTotalExpenses(response.data.expenses.length);
         
-        // Calculate total amount for current filtered results
+        // Calculate total amount
         const total = calculateTotalAmount(response.data.expenses);
         setTotalAmount(total);
       } else {
@@ -159,29 +115,6 @@ export const useExpenseList = (): UseExpenseListReturn => {
     } finally {
       setLoading(false);
     }
-  };
-
-  // Filter change handler
-  const handleFilterChange = (key: string, value: string) => {
-    setFilters(prev => ({
-      ...prev,
-      [key]: value
-    }));
-    setCurrentPage(1); // Reset to first page when filters change
-  };
-
-  // Sort handler
-  const handleSort = (column: string) => {
-    setFilters(prev => ({
-      ...prev,
-      sortBy: column,
-      sortOrder: prev.sortBy === column && prev.sortOrder === 'DESC' ? 'ASC' : 'DESC'
-    }));
-  };
-
-  // Pagination handler
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
   };
 
   // Edit handlers
@@ -276,23 +209,15 @@ export const useExpenseList = (): UseExpenseListReturn => {
     error,
     editLoading,
     
-    // Pagination state
-    currentPage,
-    totalPages,
+    // Summary state
     totalExpenses,
     totalAmount,
-    
-    // Filter state
-    filters,
     
     // Modal state
     editingExpense,
     deleteConfirm,
     
     // Actions
-    handleFilterChange,
-    handleSort,
-    handlePageChange,
     handleEdit,
     handleSaveEdit,
     handleCancelEdit,

@@ -1,9 +1,7 @@
 import React from 'react';
 import { useExpenseList } from '../hooks/useExpenseList';
 import ExpenseListHeader from '../components/expenses/ExpenseListHeader';
-import ExpenseFilters from '../components/expenses/ExpenseFilters';
 import ExpenseTable from '../components/expenses/ExpenseTable';
-import ExpensePagination from '../components/expenses/ExpensePagination';
 import EditExpenseModal from '../components/expenses/EditExpenseModal';
 import DeleteConfirmModal from '../components/expenses/DeleteConfirmModal';
 import './ExpenseList.css';
@@ -16,16 +14,10 @@ const ExpenseList: React.FC = () => {
     loading,
     error,
     editLoading,
-    currentPage,
-    totalPages,
     totalExpenses,
     totalAmount,
-    filters,
     editingExpense,
     deleteConfirm,
-    handleFilterChange,
-    handleSort,
-    handlePageChange,
     handleEdit,
     handleSaveEdit,
     handleCancelEdit,
@@ -51,28 +43,11 @@ const ExpenseList: React.FC = () => {
         totalAmount={totalAmount} 
       />
 
-      <ExpenseFilters
-        filters={filters}
-        categories={categories}
-        paymentMethods={paymentMethods}
-        onFilterChange={handleFilterChange}
-      />
-
       <ExpenseTable
         expenses={expenses}
         loading={loading}
-        filters={filters}
-        onSort={handleSort}
         onEdit={handleEdit}
         onDelete={handleDelete}
-      />
-
-      <ExpensePagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        totalItems={totalExpenses}
-        itemsPerPage={10}
-        onPageChange={handlePageChange}
       />
 
       <EditExpenseModal
