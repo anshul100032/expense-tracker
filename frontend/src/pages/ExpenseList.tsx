@@ -3,7 +3,6 @@ import { useExpenseList } from '../hooks/useExpenseList';
 import ExpenseListHeader from '../components/expenses/ExpenseListHeader';
 import ExpenseFilters from '../components/expenses/ExpenseFilters';
 import ExpenseTable from '../components/expenses/ExpenseTable';
-import ExpensePagination from '../components/expenses/ExpensePagination';
 import EditExpenseModal from '../components/expenses/EditExpenseModal';
 import DeleteConfirmModal from '../components/expenses/DeleteConfirmModal';
 import './ExpenseList.css';
@@ -16,8 +15,6 @@ const ExpenseList: React.FC = () => {
     loading,
     error,
     editLoading,
-    currentPage,
-    totalPages,
     totalExpenses,
     totalAmount,
     filters,
@@ -25,7 +22,6 @@ const ExpenseList: React.FC = () => {
     deleteConfirm,
     handleFilterChange,
     handleSort,
-    handlePageChange,
     handleEdit,
     handleSaveEdit,
     handleCancelEdit,
@@ -65,14 +61,6 @@ const ExpenseList: React.FC = () => {
         onSort={handleSort}
         onEdit={handleEdit}
         onDelete={handleDelete}
-      />
-
-      <ExpensePagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        totalItems={totalExpenses}
-        itemsPerPage={10}
-        onPageChange={handlePageChange}
       />
 
       <EditExpenseModal

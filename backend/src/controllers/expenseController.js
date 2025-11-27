@@ -47,8 +47,6 @@ const expenseController = {
     try {
       const userId = req.session.userId;
       const {
-        page = 1,
-        limit = 10,
         search = '',
         categoryId = null,
         paymentMethodId = null,
@@ -58,9 +56,7 @@ const expenseController = {
         sortOrder = 'DESC'
       } = req.query;
 
-      const result = await Expense.findByUserId(userId, {
-        page: parseInt(page),
-        limit: parseInt(limit),
+      const expenses = await Expense.findByUserId(userId, {
         search,
         categoryId: categoryId ? parseInt(categoryId) : null,
         paymentMethodId: paymentMethodId ? parseInt(paymentMethodId) : null,
@@ -72,7 +68,7 @@ const expenseController = {
 
       res.json({
         success: true,
-        ...result
+        expenses
       });
 
     } catch (error) {

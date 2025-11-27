@@ -13,9 +13,8 @@ class Expense {
     }
   }
 
-  static async findByUserId(userId, { page = 1, limit = 10, search = '', categoryId = null, paymentMethodId = null, startDate = null, endDate = null, sortBy = 'expense_date', sortOrder = 'DESC' }) {
+  static async findByUserId(userId, { search = '', categoryId = null, paymentMethodId = null, startDate = null, endDate = null, sortBy = 'expense_date', sortOrder = 'DESC' }) {
     try {
-      const offset = (page - 1) * limit;
       
       let query = `
         SELECT 
@@ -75,53 +74,9 @@ class Expense {
       }
       query += ` ORDER BY ${orderByColumn} ${sortOrder}`;
       
-      // Add pagination
-      query += ' LIMIT ? OFFSET ?';
-      params.push(limit, offset);
-      
       const [rows] = await pool.execute(query, params);
       
-      // Get total count for pagination
-      let countQuery = 'SELECT COUNT(*) as total FROM expenses e WHERE user_id = ?';
-      const countParams = [userId];
-      
-      if (search) {
-        countQuery += ' AND description LIKE ?';
-        countParams.push(`%${search}%`);
-      }
-      
-      if (categoryId) {
-        countQuery += ' AND category_id = ?';
-        countParams.push(categoryId);
-      }
-      
-      if (paymentMethodId) {
-        countQuery += ' AND payment_method_id = ?';
-        countParams.push(paymentMethodId);
-      }
-      
-      if (startDate) {
-        countQuery += ' AND expense_date >= ?';
-        countParams.push(startDate);
-      }
-      
-      if (endDate) {
-        countQuery += ' AND expense_date <= ?';
-        countParams.push(endDate);
-      }
-      
-      const [countResult] = await pool.execute(countQuery, countParams);
-      const total = countResult[0].total;
-      
-      return {
-        expenses: rows,
-        pagination: {
-          page,
-          limit,
-          total,
-          pages: Math.ceil(total / limit)
-        }
-      };
+      return rows;
     } catch (error) {
       throw error;
     }
@@ -132,7 +87,7 @@ class Expense {
       const [rows] = await pool.execute(
         `SELECT 
           e.id, e.amount, e.description, 
-          DATE_FORMAT(e.expense_date, '%Y-%m-%d') as expense_date, e.created_at, e.updated_at,
+          DATE_FORMAT(e.expense_date, '%Y-%m-%d') as expense_date, e.created_at,
           e.category_id, e.payment_method_id,
           c.name as category_name,
           pm.name as payment_method_name

@@ -33,9 +33,7 @@ export interface UseExpenseListReturn {
   error: string;
   editLoading: boolean;
   
-  // Pagination state
-  currentPage: number;
-  totalPages: number;
+  // Summary state
   totalExpenses: number;
   totalAmount: number;
   
@@ -49,7 +47,7 @@ export interface UseExpenseListReturn {
   // Actions
   handleFilterChange: (key: string, value: string) => void;
   handleSort: (column: string) => void;
-  handlePageChange: (page: number) => void;
+
   handleEdit: (expense: Expense) => void;
   handleSaveEdit: (editData: EditExpenseData) => Promise<void>;
   handleCancelEdit: () => void;
@@ -74,11 +72,8 @@ export const useExpenseList = (): UseExpenseListReturn => {
   const [editingExpense, setEditingExpense] = useState<EditExpenseData | null>(null);
   const [editLoading, setEditLoading] = useState(false);
   
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  // Summary state
   const [totalExpenses, setTotalExpenses] = useState(0);
-  const limit = 10;
   
   // Filter state
   const [filters, setFilters] = useState<FilterState>({
@@ -116,11 +111,11 @@ export const useExpenseList = (): UseExpenseListReturn => {
     fetchInitialData();
   }, []);
 
-  // Fetch expenses when filters or pagination changes
+  // Fetch expenses when filters change
   useEffect(() => {
     fetchExpenses();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPage, filters]);
+  }, [filters]);
 
   const fetchExpenses = async () => {
     setLoading(true);
@@ -128,8 +123,6 @@ export const useExpenseList = (): UseExpenseListReturn => {
 
     try {
       const params: any = {
-        page: currentPage,
-        limit,
         sortBy: filters.sortBy,
         sortOrder: filters.sortOrder
       };
@@ -144,8 +137,7 @@ export const useExpenseList = (): UseExpenseListReturn => {
       
       if (response.data.success) {
         setExpenses(response.data.expenses);
-        setTotalPages(response.data.pagination.pages);
-        setTotalExpenses(response.data.pagination.total);
+        setTotalExpenses(response.data.expenses.length);
         
         // Calculate total amount for current filtered results
         const total = calculateTotalAmount(response.data.expenses);
@@ -167,7 +159,6 @@ export const useExpenseList = (): UseExpenseListReturn => {
       ...prev,
       [key]: value
     }));
-    setCurrentPage(1); // Reset to first page when filters change
   };
 
   // Sort handler
@@ -177,11 +168,6 @@ export const useExpenseList = (): UseExpenseListReturn => {
       sortBy: column,
       sortOrder: prev.sortBy === column && prev.sortOrder === 'DESC' ? 'ASC' : 'DESC'
     }));
-  };
-
-  // Pagination handler
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
   };
 
   // Edit handlers
@@ -276,9 +262,7 @@ export const useExpenseList = (): UseExpenseListReturn => {
     error,
     editLoading,
     
-    // Pagination state
-    currentPage,
-    totalPages,
+    // Summary state
     totalExpenses,
     totalAmount,
     
@@ -292,7 +276,6 @@ export const useExpenseList = (): UseExpenseListReturn => {
     // Actions
     handleFilterChange,
     handleSort,
-    handlePageChange,
     handleEdit,
     handleSaveEdit,
     handleCancelEdit,

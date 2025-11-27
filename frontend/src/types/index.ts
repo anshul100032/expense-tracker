@@ -27,7 +27,6 @@ export interface Expense {
   payment_method_id: number;
   expense_date: string;
   created_at: string;
-  updated_at: string;
   category_name: string;
   payment_method_name: string;
 }
@@ -43,12 +42,6 @@ export interface ExpenseFormData {
 export interface ExpensesResponse {
   success: boolean;
   expenses: Expense[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    pages: number;
-  };
 }
 
 export interface MonthlySummary {

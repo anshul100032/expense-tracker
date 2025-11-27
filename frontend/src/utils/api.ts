@@ -50,8 +50,6 @@ export const apiService = {
   }) => api.post('/expenses', expenseData),
   
   getExpenses: (params?: {
-    page?: number;
-    limit?: number;
     search?: string;
     categoryId?: number;
     paymentMethodId?: number;
